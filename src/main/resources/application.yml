@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: job-platform
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/jobplatform}
+    username: ${DB_USERNAME:jobs}
+    password: ${DB_PASSWORD:jobs}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # Flyway owns the schema (src/main/resources/db/migration)
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 40s
+server:
+  shutdown: graceful
+
+# ---- Job engine settings (bound to JobProperties) ----
+jobs:
+  worker-threads: ${JOB_WORKER_THREADS:4}     # size of the ExecutorService worker pool
+  default-max-retries: 3                      # used when a request does not set maxRetries
+  retry-base-delay: 2s                        # 1st retry after 2s, then 4s, 8s ... (exponential backoff)
+  retry-max-delay: 60s                        # backoff never waits longer than this
+  shutdown-timeout: 30s                       # how long to let running jobs finish on shutdown
+
+# ---- Demo users (HTTP Basic). Override with env vars in any real deployment ----
+app:
+  security:
+    user-password: ${APP_USER_PASSWORD:user123}
+    admin-password: ${APP_ADMIN_PASSWORD:admin123}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logging:
+  pattern:
+    # puts the job id (from MDC) into every log line written while a job runs
+    level: "%5p [job:%X{jobId:-none}]"
+  level:
+    com.edlin.jobplatform: INFO
