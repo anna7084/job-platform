@@ -1,0 +1,28 @@
+# Render Blueprint: creates the database and the web service together.
+# In Render: New -> Blueprint -> pick this repository. Everything below is applied for you.
+databases:
+  - name: job-platform-db
+    databaseName: jobplatform
+    user: jobs
+    plan: free                 # free Postgres expires 30 days after creation
+
+services:
+  - type: web
+    name: job-platform
+    runtime: docker
+    plan: free                 # 512 MB RAM, 0.1 CPU, sleeps after 15 min idle
+    region: singapore          # closest to India; oregon and frankfurt also available
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL      # entrypoint.sh converts this into JDBC form
+        fromDatabase:
+          name: job-platform-db
+          property: connectionString
+      - key: JOB_WORKER_THREADS
+        value: "2"             # 0.1 CPU will not usefully run four workers
+      - key: DB_POOL_SIZE
+        value: "5"             # free Postgres allows few connections
+      - key: APP_USER_PASSWORD
+        generateValue: true    # Render generates these and keeps them out of the repo
+      - key: APP_ADMIN_PASSWORD
+        generateValue: true
