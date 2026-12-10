@@ -1,11 +1,13 @@
 # ---------- build stage: compile and package the jar ----------
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
-# copy the pom first so dependency downloads are cached between builds
+# Build machines share IPs, so Maven Central returns 429. Use a mirror and retry.
+COPY maven-settings.xml /root/.m2/settings.xml
 COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
 COPY src ./src
-RUN mvn -B -q package -DskipTests
+RUN mvn -B -q package -DskipTests \
+      -Dmaven.wagon.http.retryHandler.count=5 \
+      -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
 
 # ---------- run stage: small JRE image, non-root user ----------
 FROM eclipse-temurin:17-jre-alpine

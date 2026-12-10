@@ -1,0 +1,12 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+  <mirrors>
+    <!-- Google's read-only mirror of Maven Central. Render's build machines share
+         IP addresses, so Maven Central rate-limits them with HTTP 429. -->
+    <mirror>
+      <id>google-maven-central</id>
+      <name>Maven Central mirror on Google Cloud Storage</name>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
